@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Мои деньги">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Мои деньги</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--text:#111114;--text2:#6c6c72;--line:#e2e2e7;--fill:#e9e9ee;--accent:#007aff;--inc:#257de0;--exp:#f47230;--inc-t:#1b64be;--danger:#d70015;--grid:#e6e6ea}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--text:#f2f2f4;--text2:#9c9ca3;--line:#2c2c2e;--fill:#2c2c2e;--accent:#0a84ff;--inc:#338ced;--exp:#e76624;--inc-t:#6aabf1;--danger:#ff453a;--grid:#2e2e31}}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:calc(90px + env(safe-area-inset-bottom));touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
+.top-in{max-width:640px;margin:0 auto}
+h1{font-size:30px;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+.month{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:3px}
+.month button{width:48px;height:36px;font-size:26px;line-height:1;color:var(--accent);border-radius:9px}
+.month button:active{background:var(--fill)}
+.month span{font-weight:600}
+main{padding:0 16px 16px;max-width:640px;margin:0 auto}
+main>section{display:none}
+main>section.on{display:block}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2);font-weight:600;margin:24px 4px 8px}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:12px}
+h3+.card{margin-top:0}
+.lbl{color:var(--text2);font-size:14px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.big.neg{color:var(--danger)}
+.mid{font-size:20px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.mid.neg{color:var(--danger)}
+.sub{color:var(--text2);font-size:14px;margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.row2>div{display:flex;flex-direction:column;font-size:14px;color:var(--text2)}
+.row2 b{font-size:18px;color:var(--text);margin-top:2px;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sw.inc{background:var(--inc)}.sw.exp{background:var(--exp)}
+.list{padding:0 0 0 16px}
+.tx{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 16px 10px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx:active{opacity:.6}
+.em{width:38px;height:38px;border-radius:10px;background:var(--fill);display:grid;place-items:center;font-size:20px;flex:none}
+.tx-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.tx-t,.tx-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-s{font-size:13px;color:var(--text2)}
+.tx-a{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tx-a.inc{color:var(--inc-t)}
+.day{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--text2);margin:20px 4px 6px;font-weight:600}
+.day+.card{margin-top:0}
+.empty{color:var(--text2);text-align:center;margin:10px 0;font-size:15px}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin-top:12px}
+.seg button{flex:1;padding:7px 0;border-radius:7px;font-size:14px;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14);font-weight:600}
+.search{width:100%;margin-top:12px;padding:10px 14px;border-radius:10px;border:0;background:var(--fill);font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.hsum{font-size:13px;color:var(--text2);margin:12px 4px 0}
+.cb{display:block;width:100%;text-align:left;padding:8px 0}
+button.cb:active{opacity:.6}
+.cb-top{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.cb-top>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-top>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cb-top i{font-style:normal;color:var(--text2);font-size:13px;margin-left:4px}
+.cb-bar{height:8px;border-radius:4px;margin-top:6px;background:var(--exp)}
+.cb-bar.income{background:var(--inc)}
+.cb-rest{font-size:14px;color:var(--text2);padding-top:6px}
+.link{color:var(--accent);font-size:15px;margin-top:10px;display:inline-block}
+.banner{display:flex;gap:12px;align-items:flex-start}
+.banner .em{background:var(--accent);color:#fff}
+.banner p{margin:0;font-size:14px;color:var(--text2)}
+.banner b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
+.banner .close{margin-left:auto;color:var(--text2);font-size:20px;line-height:1;padding:0 2px}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--text2);margin-bottom:8px}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid{stroke:var(--grid);stroke-width:1}
+.chart .base{stroke:var(--text2);stroke-opacity:.45;stroke-width:1}
+.chart .ax{fill:var(--text2);font-size:10px}
+.chart .ax.cur{fill:var(--text);font-weight:700}
+.chart .b-inc{fill:var(--inc)}.chart .b-exp{fill:var(--exp)}
+.chart .hit{fill:transparent}
+.chart .grp.sel .hit{fill:var(--fill)}
+.mt{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;font-variant-numeric:tabular-nums}
+.mt th{color:var(--text2);font-weight:500;text-align:right;padding:4px 0 6px;font-size:12px}
+.mt td{text-align:right;padding:7px 0;border-top:1px solid var(--line)}
+.mt th:first-child,.mt td:first-child{text-align:left}
+.mt tr.sel td{font-weight:700}
+.mt td.neg{color:var(--danger)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;align-items:flex-start;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--text2);padding-top:2px}
+.tabs button.on{color:var(--accent)}
+.tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs .plus{flex:none;width:56px;height:56px;margin-top:-20px;border-radius:50%;background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(0,122,255,.4);display:grid;place-items:center}
+.tabs .plus svg{width:28px;height:28px;stroke-width:2.6}
+.tabs .plus:active{transform:scale(.94)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 12px);z-index:11;background:var(--bg);border-radius:14px 14px 0 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;max-width:640px;margin:0 auto;visibility:hidden}
+body.sheet-open{overflow:hidden}
+body.sheet-open .sheet{transform:none;visibility:visible}
+body.sheet-open .sheet-bg{opacity:1;pointer-events:auto}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 4px}
+.sheet-head button{color:var(--accent);font-size:17px;padding:4px}
+.sheet-head .strong{font-weight:600}
+.sheet-body{overflow:auto;padding:0 16px calc(28px + env(safe-area-inset-bottom));flex:1;-webkit-overflow-scrolling:touch}
+.amount{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:22px 0 6px}
+.amount input{width:2ch;min-width:2ch;max-width:80%;text-align:right;font-size:46px;font-weight:700;border:0;background:none;outline:none;padding:0;font-variant-numeric:tabular-nums;caret-color:var(--accent)}
+.amount span{font-size:30px;color:var(--text2);font-weight:600}
+.hint{text-align:center;font-size:12px;color:var(--text2);margin:0}
+.field{width:100%;padding:12px 14px;border:0;border-radius:12px;background:var(--card);font-size:16px;outline:none;margin-top:14px;-webkit-appearance:none;appearance:none}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:14px}
+.cats button{background:var(--card);border-radius:12px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;border:2px solid transparent;line-height:1.15;text-align:center;word-break:break-word}
+.cats button .e{font-size:24px;line-height:1.1}
+.cats button.on{border-color:var(--accent)}
+.daterow{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:8px 8px 8px 14px;margin-top:14px}
+.daterow input{border:0;background:var(--fill);border-radius:8px;padding:6px 10px;font-size:16px;min-height:34px}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;background:var(--card);color:var(--accent);font-weight:500;text-align:center;margin-top:10px}
+.card .btn{background:var(--fill)}
+.btn.primary{background:var(--accent);color:#fff;font-weight:600}
+.btn.danger{color:var(--danger)}
+.btn:active{opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--fill);border-radius:18px;padding:6px 12px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--accent);color:#fff}
+.chip .x{color:var(--text2);font-size:17px;line-height:1;padding-left:4px}
+#h-catchip .chip{margin-top:12px}
+.addcat{display:flex;gap:8px;margin-top:12px}
+.addcat input{border:0;background:var(--fill);border-radius:10px;padding:9px 10px;font-size:16px;outline:none;min-width:0}
+.addcat input[name=emoji]{width:54px;text-align:center;flex:none}
+.addcat input[name=name]{flex:1}
+.addcat button{color:var(--accent);font-weight:600;padding:0 4px}
+.note{font-size:14px;color:var(--text2);margin:8px 0 0}
+ol.steps{margin:0;padding-left:20px;font-size:15px}
+ol.steps li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:rgba(30,30,32,.94);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:.25s;z-index:30;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .35s}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <h1 id="title">Обзор</h1>
+  <div class="month" id="monthbar">
+    <button id="m-prev" aria-label="Предыдущий месяц">‹</button>
+    <span id="m-label"></span>
+    <button id="m-next" aria-label="Следующий месяц">›</button>
+  </div>
+</div></header>
+
+<main>
+  <!-- ОБЗОР -->
+  <section id="v-home">
+    <div id="h-banner"></div>
+    <div class="card">
+      <div class="lbl">Остаток за месяц (доходы минус расходы)</div>
+      <div class="big" id="h-bal"></div>
+      <div class="row2">
+        <div><span><i class="sw inc"></i>Доходы</span><b id="h-inc"></b></div>
+        <div><span><i class="sw exp"></i>Расходы</span><b id="h-exp"></b></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Разница доходов и расходов за всё время</div>
+      <div class="mid" id="h-total"></div>
+    </div>
+    <h3>Куда уходят деньги</h3>
+    <div class="card" id="h-cats"></div>
+    <h3>Последние записи</h3>
+    <div class="card list" id="h-last"></div>
+    <button class="link" id="h-more">Вся история за месяц →</button>
+  </section>
+
+  <!-- ИСТОРИЯ -->
+  <section id="v-hist">
+    <input id="search" class="search" type="search" placeholder="Поиск: что купили, категория" autocomplete="off">
+    <div class="seg" id="h-filter">
+      <button data-f="all">Все</button><button data-f="expense">Расходы</button><button data-f="income">Доходы</button>
+    </div>
+    <div id="h-catchip"></div>
+    <div class="hsum" id="h-sum"></div>
+    <div id="h-list"></div>
+  </section>
+
+  <!-- СТАТИСТИКА -->
+  <section id="v-stats">
+    <div class="seg" id="st-type"><button data-t="expense">Расходы</button><button data-t="income">Доходы</button></div>
+    <div class="card">
+      <div class="lbl" id="st-total-l"></div>
+      <div class="big" id="st-total"></div>
+      <div class="sub" id="st-avg"></div>
+    </div>
+    <h3 id="st-cats-h">По категориям</h3>
+    <div class="card" id="st-cats"></div>
+    <h3>Доходы и расходы за полгода</h3>
+    <div class="card">
+      <div class="legend"><span><i class="sw inc"></i>Доходы</span><span><i class="sw exp"></i>Расходы</span></div>
+      <div id="st-chart"></div>
+      <table class="mt" id="st-table"></table>
+    </div>
+  </section>
+
+  <!-- НАСТРОЙКИ -->
+  <section id="v-set">
+    <h3>Валюта</h3>
+    <div class="card"><div class="chips" id="cur-chips"></div></div>
+
+    <h3>Категории расходов</h3>
+    <div class="card">
+      <div class="chips" id="cat-expense"></div>
+      <form class="addcat" data-type="expense"><input name="emoji" placeholder="🙂" maxlength="4" autocomplete="off"><input name="name" placeholder="Новая категория" maxlength="30" autocomplete="off"><button>Добавить</button></form>
+    </div>
+
+    <h3>Категории доходов</h3>
+    <div class="card">
+      <div class="chips" id="cat-income"></div>
+      <form class="addcat" data-type="income"><input name="emoji" placeholder="🙂" maxlength="4" autocomplete="off"><input name="name" placeholder="Новая категория" maxlength="30" autocomplete="off"><button>Добавить</button></form>
+    </div>
+
+    <h3>Резервная копия</h3>
+    <div class="card">
+      <p class="note" style="margin-top:0">Все записи хранятся только на этом телефоне. Раз в месяц сохраняйте копию в «Файлы» или iCloud Drive — так данные не пропадут при смене телефона.</p>
+      <p class="note" id="bk-info"></p>
+      <button class="btn primary" id="bk-save">Сохранить копию</button>
+      <button class="btn" id="bk-load">Восстановить из копии</button>
+      <button class="btn" id="bk-csv">Выгрузить в таблицу (Excel, CSV)</button>
+      <input type="file" id="bk-file" hidden>
+    </div>
+
+    <h3>Как установить на iPhone</h3>
+    <div class="card">
+      <ol class="steps">
+        <li>Откройте эту страницу в <b>Safari</b>.</li>
+        <li>Нажмите кнопку «Поделиться» (квадрат со стрелкой вверх).</li>
+        <li>Выберите <b>«На экран „Домой“»</b> и нажмите «Добавить».</li>
+      </ol>
+      <p class="note">После этого открывайте приложение с иконки — оно работает и без интернета.</p>
+    </div>
+
+    <div class="card"><button class="btn danger" id="wipe" style="margin-top:0">Удалить все записи</button></div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Обзор</span></button>
+  <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>История</span></button>
+  <button class="plus" id="add" aria-label="Добавить запись"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 17v-5M11 17V6M16 17v-8M21 17v-3"/></svg><span>Статистика</span></button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Настройки</span></button>
+</nav>
+
+<!-- Окно добавления / изменения записи -->
+<div class="sheet-bg" id="sheet-bg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
+  <div class="sheet-head">
+    <button id="s-cancel">Отмена</button>
+    <b id="s-title">Новая запись</b>
+    <button id="s-save" class="strong">Готово</button>
+  </div>
+  <div class="sheet-body">
+    <div class="seg" id="s-type"><button data-t="expense">Расход</button><button data-t="income">Доход</button></div>
+    <div class="amount" id="s-amount-wrap"><input id="s-amount" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Сумма"><span id="s-cur"></span></div>
+    <p class="hint">Можно сложить чек: 120+45+300</p>
+    <input id="s-note" class="field" maxlength="120" autocomplete="off">
+    <div class="cats" id="s-cats"></div>
+    <label class="daterow">Дата <input type="date" id="s-date"></label>
+    <button class="btn primary" id="s-save2">Сохранить</button>
+    <button class="btn danger" id="s-del">Удалить запись</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const DEFAULT_CATS = {
+  expense: [
+    {id:'food', name:'Продукты', emoji:'🛒'},
+    {id:'cafe', name:'Кафе и еда', emoji:'🍔'},
+    {id:'transport', name:'Транспорт', emoji:'🚌'},
+    {id:'car', name:'Авто и бензин', emoji:'⛽'},
+    {id:'home', name:'Дом и ЖКХ', emoji:'🏠'},
+    {id:'phone', name:'Связь и интернет', emoji:'📱'},
+    {id:'clothes', name:'Одежда', emoji:'👕'},
+    {id:'health', name:'Здоровье', emoji:'💊'},
+    {id:'beauty', name:'Красота', emoji:'💇'},
+    {id:'fun', name:'Развлечения', emoji:'🎮'},
+    {id:'subs', name:'Подписки', emoji:'🔁'},
+    {id:'gifts', name:'Подарки', emoji:'🎁'},
+    {id:'other', name:'Другое', emoji:'📦'}
+  ],
+  income: [
+    {id:'salary', name:'Зарплата', emoji:'💼'},
+    {id:'side', name:'Подработка', emoji:'🛠️'},
+    {id:'gift_in', name:'Подарили', emoji:'🎁'},
+    {id:'cashback', name:'Кэшбэк и проценты', emoji:'💳'},
+    {id:'sale', name:'Продажа вещей', emoji:'🏷️'},
+    {id:'other_in', name:'Другое', emoji:'💰'}
+  ]
+};
+const CURRENCIES = ['zł','₽','$','€','₸','₴','Br','сум','₾','֏','₼','£','¥'];
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_SHORT = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const WD = ['вс','пн','вт','ср','чт','пт','сб'];
+const KEY = 'dengi.v1';
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const z = n => String(n).padStart(2, '0');
+const isoDate = d => d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+const today = () => isoDate(new Date());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const NF = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+const num = n => NF.format(Math.round(n * 100) / 100);
+const fmt = n => num(n) + ' ' + S.currency;
+const fmtSigned = n => (n < 0 ? '−' : '') + fmt(Math.abs(n));
+const fmtShort = n => {
+  const a = Math.abs(n);
+  if (a >= 1e6) return NF.format(Math.round(n / 1e5) / 10) + ' млн';
+  if (a >= 1e3) return NF.format(Math.round(n / 100) / 10) + ' тыс';
+  return NF.format(Math.round(n));
+};
+const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; };
+
+// ---------- данные ----------
+function validCats(c) {
+  const ok = a => Array.isArray(a) && a.length && a.every(x => x && x.id && x.name);
+  if (!c || !ok(c.expense) || !ok(c.income)) return clone(DEFAULT_CATS);
+  const fix = a => a.map(x => ({id: String(x.id), name: String(x.name), emoji: String(x.emoji || '🏷️')}));
+  return {expense: fix(c.expense), income: fix(c.income)};
+}
+function validTx(list) {
+  return (Array.isArray(list) ? list : []).filter(t => t && t.id && (t.type === 'income' || t.type === 'expense')
+    && typeof t.amount === 'number' && t.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(t.date))
+    .map(t => ({id: String(t.id), type: t.type, amount: t.amount, cat: String(t.cat || ''), note: String(t.note || ''), date: t.date, ts: Number(t.ts) || 0}));
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.tx)) return {v: 1, currency: d.currency || 'zł', tx: validTx(d.tx), cats: validCats(d.cats), lastBackup: d.lastBackup || null, hideInstall: !!d.hideInstall};
+  } catch (e) {}
+  return {v: 1, currency: 'zł', tx: [], cats: clone(DEFAULT_CATS), lastBackup: null, hideInstall: false};
+}
+let S = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('Не удалось сохранить: ' + e.message); }
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+const ui = {view: 'home', month: today().slice(0, 7), hFilter: 'all', search: '', catFilter: null, sType: 'expense', sel: 5,
+            edit: null, type: 'expense', cat: null, lastType: 'expense'};
+
+const cat = (type, id) => S.cats[type].find(c => c.id === id) || {id, name: 'Без категории', emoji: '❔'};
+const monthTx = m => S.tx.filter(t => t.date.slice(0, 7) === m);
+function sums(list) {
+  let inc = 0, exp = 0;
+  for (const t of list) { if (t.type === 'income') inc += t.amount; else exp += t.amount; }
+  return {inc, exp, bal: inc - exp};
+}
+const sorted = list => list.slice().sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts);
+function shiftMonth(m, d) {
+  let [y, mo] = m.split('-').map(Number); mo += d;
+  while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; }
+  return y + '-' + z(mo);
+}
+const monthName = m => MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+function dayLabel(d) {
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  if (d === today()) return 'Сегодня';
+  if (d === isoDate(y)) return 'Вчера';
+  const [yy, mm, dd] = d.split('-').map(Number);
+  return dd + ' ' + MONTHS_GEN[mm - 1] + (yy !== new Date().getFullYear() ? ' ' + yy : '') + ', ' + WD[new Date(yy, mm - 1, dd).getDay()];
+}
+
+// ---------- кусочки интерфейса ----------
+function txRow(t, withDate) {
+  const c = cat(t.type, t.cat);
+  const title = t.note || c.name;
+  const sub = [t.note ? c.name : '', withDate ? dayLabel(t.date) : ''].filter(Boolean).join(' · ');
+  const inc = t.type === 'income';
+  return `<button class="tx" data-id="${esc(t.id)}"><span class="em">${esc(c.emoji)}</span>`
+    + `<span class="tx-main"><span class="tx-t">${esc(title)}</span>${sub ? `<span class="tx-s">${esc(sub)}</span>` : ''}</span>`
+    + `<span class="tx-a${inc ? ' inc' : ''}">${inc ? '+' : '−'}${fmt(t.amount)}</span></button>`;
+}
+
+function catBars(list, type, limit, clickable) {
+  const m = new Map(); let total = 0;
+  for (const t of list) if (t.type === type) { m.set(t.cat, (m.get(t.cat) || 0) + t.amount); total += t.amount; }
+  let rows = [...m].sort((a, b) => b[1] - a[1]);
+  if (!rows.length) return `<p class="empty">${type === 'expense' ? 'Расходов' : 'Доходов'} за этот месяц пока нет</p>`;
+  let rest = 0;
+  if (limit && rows.length > limit) { rest = rows.slice(limit).reduce((s, r) => s + r[1], 0); rows = rows.slice(0, limit); }
+  const max = rows[0][1];
+  const tag = clickable ? 'button' : 'div';
+  let h = rows.map(([id, v]) => {
+    const c = cat(type, id), p = Math.round(v / total * 100);
+    return `<${tag} class="cb" data-cat="${esc(id)}" data-type="${type}"><div class="cb-top"><span>${esc(c.emoji)} ${esc(c.name)}</span>`
+      + `<span><b>${fmt(v)}</b><i>${p}%</i></span></div><div class="cb-bar ${type}" style="width:${Math.max(1.5, v / max * 100)}%"></div></${tag}>`;
+  }).join('');
+  if (rest) h += `<div class="cb-rest">Остальные категории: ${fmt(rest)}</div>`;
+  return h;
+}
+
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 4 ? 4 : n <= 6 ? 6 : n <= 8 ? 8 : 10) * p;
+}
+function barPath(x, y, w, h, r, cls) {
+  if (h <= 0.5) return '';
+  r = Math.min(r, w / 2, h);
+  return `<path class="${cls}" d="M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z"/>`;
+}
+function monthChart(endM) {
+  const data = [];
+  for (let i = 5; i >= 0; i--) { const m = shiftMonth(endM, -i); data.push({m, ...sums(monthTx(m))}); }
+  const max = Math.max(...data.map(d => Math.max(d.inc, d.exp)));
+  let table = '<tr><th>Месяц</th><th>Доходы</th><th>Расходы</th><th>Итог</th></tr>';
+  data.forEach((d, i) => {
+    table += `<tr data-i="${i}" class="${i === ui.sel ? 'sel' : ''}"><td>${MONTHS[+d.m.slice(5) - 1]}</td><td>${num(d.inc)}</td><td>${num(d.exp)}</td><td class="${d.bal < 0 ? 'neg' : ''}">${d.bal < 0 ? '−' : ''}${num(Math.abs(d.bal))}</td></tr>`;
+  });
+  if (!max) return {svg: '<p class="empty">Пока нет данных</p>', table: ''};
+  const top = niceMax(max);
+  const W = 340, H = 180, L = 44, R = 4, T = 10, B = 22, pw = W - L - R, ph = H - T - B, gw = pw / 6, bw = Math.min(18, (gw - 14) / 2);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Доходы и расходы по месяцам">`;
+  for (let i = 1; i <= 4; i++) {
+    const y = T + ph - ph * i / 4;
+    s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 6}" y="${y + 3.5}" text-anchor="end">${fmtShort(top * i / 4)}</text>`;
+  }
+  data.forEach((d, i) => {
+    const x0 = L + gw * i, cx = x0 + gw / 2;
+    s += `<g class="grp${i === ui.sel ? ' sel' : ''}" data-i="${i}"><rect class="hit" x="${x0 + 2}" y="${T - 4}" width="${gw - 4}" height="${ph + B + 2}" rx="6"/>`
+      + barPath(cx - bw - 1, T + ph - ph * d.inc / top, bw, ph * d.inc / top, 4, 'b-inc')
+      + barPath(cx + 1, T + ph - ph * d.exp / top, bw, ph * d.exp / top, 4, 'b-exp')
+      + `<text class="ax${d.m === endM ? ' cur' : ''}" x="${cx}" y="${H - 6}" text-anchor="middle">${MONTHS_SHORT[+d.m.slice(5) - 1]}</text></g>`;
+  });
+  s += `<line class="base" x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}"/></svg>`;
+  return {svg: s, table};
+}
+
+// ---------- экраны ----------
+const TITLES = {home: 'Обзор', hist: 'История', stats: 'Статистика', set: 'Настройки'};
+function render() {
+  $('#title').textContent = TITLES[ui.view];
+  $('#monthbar').hidden = ui.view === 'set';
+  $('#m-label').textContent = monthName(ui.month);
+  $$('main>section').forEach(s => s.classList.toggle('on', s.id === 'v-' + ui.view));
+  $$('.tabs [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === ui.view));
+  ({home: renderHome, hist: renderHist, stats: renderStats, set: renderSet})[ui.view]();
+}
+
+function renderHome() {
+  const list = monthTx(ui.month), s = sums(list), all = sums(S.tx);
+  $('#h-bal').textContent = fmtSigned(s.bal);
+  $('#h-bal').classList.toggle('neg', s.bal < 0);
+  $('#h-inc').textContent = fmt(s.inc);
+  $('#h-exp').textContent = fmt(s.exp);
+  $('#h-total').textContent = fmtSigned(all.bal);
+  $('#h-total').classList.toggle('neg', all.bal < 0);
+  $('#h-cats').innerHTML = catBars(list, 'expense', 5, false);
+  const last = sorted(list).slice(0, 6);
+  $('#h-last').innerHTML = last.length ? last.map(t => txRow(t, true)).join('')
+    : '<p class="empty" style="padding:8px 16px 8px 0">Нажмите «+» внизу, чтобы добавить первую запись</p>';
+  $('#h-more').hidden = list.length <= 6;
+
+  let b = '';
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS && !navigator.standalone && !S.hideInstall) {
+    b += `<div class="card banner"><span class="em">📲</span><div><b>Установите на экран «Домой»</b><p>В Safari: «Поделиться» → «На экран „Домой“». Так приложение будет открываться с иконки.</p></div><button class="close" data-close="install" aria-label="Скрыть">×</button></div>`;
+  }
+  if (S.tx.length >= 10 && (!S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5)) {
+    b += `<div class="card banner"><span class="em">💾</span><div><b>Пора сделать резервную копию</b><p>Данные хранятся только на телефоне. <button class="link" data-goto="set" style="margin:0;font-size:14px">Сохранить копию →</button></p></div></div>`;
+  }
+  $('#h-banner').innerHTML = b;
+}
+
+function renderHist() {
+  $$('#h-filter button').forEach(b => b.classList.toggle('on', b.dataset.f === ui.hFilter));
+  const q = ui.search.trim().toLowerCase();
+  let list = q ? S.tx : monthTx(ui.month);
+  if (ui.hFilter !== 'all') list = list.filter(t => t.type === ui.hFilter);
+  if (ui.catFilter) list = list.filter(t => t.type === ui.catFilter.type && t.cat === ui.catFilter.id);
+  if (q) list = list.filter(t => (t.note + ' ' + cat(t.type, t.cat).name).toLowerCase().includes(q));
+
+  if (ui.catFilter) {
+    const c = cat(ui.catFilter.type, ui.catFilter.id);
+    $('#h-catchip').innerHTML = `<button class="chip on" id="h-catclear">${esc(c.emoji)} ${esc(c.name)} <span aria-hidden="true">✕</span></button>`;
+  } else $('#h-catchip').innerHTML = '';
+
+  const s = sums(list);
+  const parts = [];
+  if (s.inc) parts.push('доходы ' + fmt(s.inc));
+  if (s.exp) parts.push('расходы ' + fmt(s.exp));
+  $('#h-sum').textContent = list.length
+    ? (q ? 'Найдено за всё время: ' : 'За месяц: ') + list.length + ' ' + plural(list.length, 'запись', 'записи', 'записей') + ' · ' + parts.join(' · ')
+    : '';
+
+  if (!list.length) {
+    $('#h-list').innerHTML = `<p class="empty" style="margin-top:40px">${q ? 'Ничего не найдено' : 'В этом месяце записей нет'}</p>`;
+    return;
+  }
+  const groups = new Map();
+  for (const t of sorted(list)) { if (!groups.has(t.date)) groups.set(t.date, []); groups.get(t.date).push(t); }
+  let h = '';
+  for (const [d, items] of groups) {
+    const ds = sums(items), tot = [];
+    if (ds.inc) tot.push('+' + fmt(ds.inc));
+    if (ds.exp) tot.push('−' + fmt(ds.exp));
+    h += `<div class="day"><span>${dayLabel(d)}</span><span>${tot.join('  ')}</span></div><div class="card list">${items.map(t => txRow(t, false)).join('')}</div>`;
+  }
+  $('#h-list').innerHTML = h;
+}
+
+function renderStats() {
+  $$('#st-type button').forEach(b => b.classList.toggle('on', b.dataset.t === ui.sType));
+  const list = monthTx(ui.month), type = ui.sType;
+  const total = list.filter(t => t.type === type).reduce((a, t) => a + t.amount, 0);
+  $('#st-total-l').textContent = type === 'expense' ? 'Потрачено за месяц' : 'Получено за месяц';
+  $('#st-total').textContent = fmt(total);
+  const cur = today().slice(0, 7);
+  let days = 0;
+  if (ui.month === cur) days = new Date().getDate();
+  else if (ui.month < cur) { const [y, m] = ui.month.split('-').map(Number); days = new Date(y, m, 0).getDate(); }
+  $('#st-avg').textContent = type === 'expense' && days && total ? 'В среднем ' + fmt(total / days) + ' в день' : '';
+  $('#st-cats-h').textContent = (type === 'expense' ? 'Расходы' : 'Доходы') + ' по категориям — нажмите, чтобы посмотреть записи';
+  $('#st-cats').innerHTML = catBars(list, type, 0, true);
+  const ch = monthChart(ui.month);
+  $('#st-chart').innerHTML = ch.svg;
+  $('#st-table').innerHTML = ch.table;
+}
+
+function renderSet() {
+  $('#cur-chips').innerHTML = CURRENCIES.map(c => `<button class="chip${c === S.currency ? ' on' : ''}" data-cur="${esc(c)}">${esc(c)}</button>`).join('');
+  for (const type of ['expense', 'income']) {
+    $('#cat-' + type).innerHTML = S.cats[type].map(c =>
+      `<span class="chip">${esc(c.emoji)} ${esc(c.name)}<button class="x" data-delcat="${esc(c.id)}" data-type="${type}" aria-label="Удалить категорию ${esc(c.name)}">×</button></span>`).join('');
+  }
+  $('#bk-info').textContent = 'Записей: ' + S.tx.length + '. Последняя копия: '
+    + (S.lastBackup ? new Date(S.lastBackup).toLocaleDateString('ru-RU') : 'ещё не делали') + '.';
+}
+
+// ---------- окно записи ----------
+function parseAmount(s) {
+  s = String(s).replace(/\s/g, '').replace(/,/g, '.');
+  if (!s) return NaN;
+  const parts = s.split('+');
+  let sum = 0;
+  for (const p of parts) { if (!/^\d*\.?\d+$|^\d+\.$/.test(p)) return NaN; sum += parseFloat(p); }
+  return Math.round(sum * 100) / 100;
+}
+function sizeAmount() {
+  const v = $('#s-amount').value;
+  $('#s-amount').style.width = Math.max(2, v.length + 0.5) + 'ch';
+}
+function openSheet(t) {
+  ui.edit = t ? t.id : null;
+  ui.type = t ? t.type : ui.lastType;
+  ui.cat = t ? t.cat : null;
+  $('#s-title').textContent = t ? 'Изменить запись' : 'Новая запись';
+  $('#s-amount').value = t ? String(t.amount).replace('.', ',') : '';
+  $('#s-note').value = t ? t.note : '';
+  $('#s-date').value = t ? t.date : today();
+  $('#s-cur').textContent = S.currency;
+  $('#s-del').hidden = !t;
+  sizeAmount();
+  renderSheet();
+  $('.sheet-body').scrollTop = 0;
+  document.body.classList.add('sheet-open');
+  if (!t) $('#s-amount').focus();
+}
+function renderSheet() {
+  $$('#s-type button').forEach(b => b.classList.toggle('on', b.dataset.t === ui.type));
+  $('#s-note').placeholder = ui.type === 'expense' ? 'Что купили? (необязательно)' : 'Откуда деньги? (необязательно)';
+  if (ui.cat && !S.cats[ui.type].some(c => c.id === ui.cat) && !ui.edit) ui.cat = null;
+  $('#s-cats').innerHTML = S.cats[ui.type].map(c =>
+    `<button class="${c.id === ui.cat ? 'on' : ''}" data-cat="${esc(c.id)}"><span class="e">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join('');
+}
+function closeSheet() {
+  document.body.classList.remove('sheet-open');
+  document.activeElement && document.activeElement.blur();
+}
+function saveSheet() {
+  const amount = parseAmount($('#s-amount').value);
+  if (!(amount > 0)) { shake('#s-amount-wrap'); toast('Введите сумму'); return; }
+  if (!ui.cat) { shake('#s-cats'); toast('Выберите категорию'); return; }
+  const date = $('#s-date').value || today();
+  const note = $('#s-note').value.trim();
+  if (ui.edit) {
+    const t = S.tx.find(x => x.id === ui.edit);
+    if (t) Object.assign(t, {type: ui.type, amount, cat: ui.cat, note, date});
+  } else {
+    S.tx.push({id: uid(), type: ui.type, amount, cat: ui.cat, note, date, ts: Date.now()});
+  }
+  ui.lastType = ui.type;
+  save();
+  closeSheet();
+  ui.month = date.slice(0, 7);
+  render();
+  toast(ui.edit ? 'Изменено' : (ui.type === 'expense' ? 'Расход записан' : 'Доход записан'));
+}
+
+function shake(sel) { const el = $(sel); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+// ---------- файлы ----------
+async function shareFile(name, text, mime) {
+  const file = new File([text], name, {type: mime});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return true;
+}
+function toCSV() {
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const rows = [['Дата', 'Тип', 'Категория', 'Сумма', 'Комментарий'].join(';')];
+  for (const t of sorted(S.tx).reverse()) {
+    rows.push([t.date, t.type === 'income' ? 'Доход' : 'Расход', q(cat(t.type, t.cat).name),
+      String(t.type === 'income' ? t.amount : -t.amount).replace('.', ','), q(t.note)].join(';'));
+  }
+  return '﻿' + rows.join('\r\n');
+}
+
+// ---------- события ----------
+document.addEventListener('click', e => {
+  const tx = e.target.closest('.tx');
+  if (tx) { const t = S.tx.find(x => x.id === tx.dataset.id); if (t) openSheet(t); return; }
+  const go = e.target.closest('[data-goto]');
+  if (go) { ui.view = go.dataset.goto; window.scrollTo(0, 0); render(); return; }
+  const cl = e.target.closest('[data-close="install"]');
+  if (cl) { S.hideInstall = true; save(); renderHome(); }
+});
+$('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'add') { openSheet(null); return; }
+  if (b.dataset.v === 'hist' && ui.view !== 'hist') ui.catFilter = null;
+  ui.view = b.dataset.v; window.scrollTo(0, 0); render();
+});
+$('#m-prev').onclick = () => { ui.month = shiftMonth(ui.month, -1); render(); };
+$('#m-next').onclick = () => { ui.month = shiftMonth(ui.month, 1); render(); };
+$('#h-more').onclick = () => { ui.view = 'hist'; ui.catFilter = null; window.scrollTo(0, 0); render(); };
+
+$('#search').addEventListener('input', e => { ui.search = e.target.value; renderHist(); });
+$('#h-filter').onclick = e => { const b = e.target.closest('button'); if (b) { ui.hFilter = b.dataset.f; renderHist(); } };
+$('#h-catchip').onclick = e => { if (e.target.closest('#h-catclear')) { ui.catFilter = null; renderHist(); } };
+
+$('#st-type').onclick = e => { const b = e.target.closest('button'); if (b) { ui.sType = b.dataset.t; renderStats(); } };
+$('#st-cats').onclick = e => {
+  const b = e.target.closest('.cb[data-cat]'); if (!b) return;
+  ui.catFilter = {type: b.dataset.type, id: b.dataset.cat}; ui.hFilter = 'all'; ui.search = ''; $('#search').value = '';
+  ui.view = 'hist'; window.scrollTo(0, 0); render();
+};
+function selectMonthRow(e) {
+  const g = e.target.closest('[data-i]'); if (!g) return;
+  ui.sel = +g.dataset.i;
+  $$('#st-chart .grp').forEach(x => x.classList.toggle('sel', +x.dataset.i === ui.sel));
+  $$('#st-table tr[data-i]').forEach(x => x.classList.toggle('sel', +x.dataset.i === ui.sel));
+}
+$('#st-chart').onclick = selectMonthRow;
+$('#st-table').onclick = selectMonthRow;
+
+$('#s-type').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.t !== ui.type) { ui.type = b.dataset.t; ui.cat = null; renderSheet(); } };
+$('#s-cats').onclick = e => { const b = e.target.closest('button'); if (b) { ui.cat = b.dataset.cat; renderSheet(); } };
+$('#s-amount').addEventListener('input', sizeAmount);
+$('#s-amount').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#s-amount').blur(); } });
+$('#s-note').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#s-note').blur(); } });
+$('#s-cancel').onclick = closeSheet;
+$('#sheet-bg').onclick = closeSheet;
+$('#s-save').onclick = saveSheet;
+$('#s-save2').onclick = saveSheet;
+$('#s-del').onclick = () => {
+  if (!ui.edit || !confirm('Удалить эту запись?')) return;
+  S.tx = S.tx.filter(t => t.id !== ui.edit); save(); closeSheet(); render(); toast('Запись удалена');
+};
+
+$('#cur-chips').onclick = e => { const b = e.target.closest('[data-cur]'); if (b) { S.currency = b.dataset.cur; save(); renderSet(); toast('Валюта: ' + S.currency); } };
+$('#v-set').addEventListener('click', e => {
+  const b = e.target.closest('[data-delcat]'); if (!b) return;
+  const type = b.dataset.type, list = S.cats[type];
+  if (list.length <= 1) { toast('Нужна хотя бы одна категория'); return; }
+  const c = list.find(x => x.id === b.dataset.delcat);
+  const used = S.tx.filter(t => t.type === type && t.cat === c.id).length;
+  if (!confirm(`Удалить категорию «${c.name}»?` + (used ? `\n${used} ${plural(used, 'запись останется', 'записи останутся', 'записей останутся')}, но будут «Без категории».` : ''))) return;
+  S.cats[type] = list.filter(x => x.id !== c.id); save(); renderSet();
+});
+$$('.addcat').forEach(f => f.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = f.elements['name'].value.trim(), emoji = f.elements['emoji'].value.trim() || '🏷️';
+  if (!name) { toast('Введите название'); return; }
+  const type = f.dataset.type;
+  if (S.cats[type].some(c => c.name.toLowerCase() === name.toLowerCase())) { toast('Такая категория уже есть'); return; }
+  S.cats[type].push({id: 'c_' + uid(), name, emoji});
+  save(); f.reset(); renderSet(); toast('Категория добавлена');
+}));
+
+$('#bk-save').onclick = async () => {
+  const ok = await shareFile('dengi-kopiya-' + today() + '.json', JSON.stringify(S), 'application/json');
+  if (ok) { S.lastBackup = Date.now(); save(); renderSet(); toast('Копия сохранена'); }
+};
+$('#bk-csv').onclick = () => shareFile('dengi-' + today() + '.csv', toCSV(), 'text/csv');
+$('#bk-load').onclick = () => $('#bk-file').click();
+$('#bk-file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.tx)) throw new Error('это не файл копии');
+    const tx = validTx(d.tx);
+    if (!confirm(`Восстановить ${tx.length} ${plural(tx.length, 'запись', 'записи', 'записей')} из копии?\nТекущие записи (${S.tx.length}) будут заменены.`)) return;
+    S = {v: 1, currency: d.currency || S.currency, tx, cats: validCats(d.cats), lastBackup: S.lastBackup, hideInstall: S.hideInstall};
+    save(); render(); toast('Данные восстановлены');
+  } catch (err) { toast('Не получилось прочитать файл: ' + err.message); }
+};
+$('#wipe').onclick = () => {
+  if (!S.tx.length) { toast('Записей нет'); return; }
+  if (!confirm(`Удалить все ${S.tx.length} ${plural(S.tx.length, 'запись', 'записи', 'записей')}? Это нельзя отменить.`)) return;
+  if (!confirm('Точно удалить? Если нет резервной копии, данные пропадут навсегда.')) return;
+  S.tx = []; save(); render(); toast('Все записи удалены');
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !document.body.classList.contains('sheet-open')) render();
+});
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+render();
+</script>
+</body>
+</html>
